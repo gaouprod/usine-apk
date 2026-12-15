@@ -11,6 +11,7 @@
       "apkName": "40fit",
       "release": "40fit-android",
       "firstBuild": 100,
+      "above": [{ "repo": "gaouprod/40fit-app", "release": "app-android-test" }],
       "env": { "SIDELOAD": "1" }
     }
   ]
