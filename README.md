@@ -33,12 +33,18 @@ Ajouter un bloc dans `apps.json` :
   "apkName": "monapp",
   "release": "monapp-android",
   "firstBuild": 1,
+  "above": [],
   "env": {}
 }
 ```
 
 - `type` : `expo` (Expo / React Native : prebuild puis Gradle) ou `gradle`
   (projet Android natif dont `dir` contient `gradlew`).
+- `above` : Releases d'APK construits hors de l'usine (APK pilotes d'une
+  branche), sous la forme `{ "repo": "...", "release": "..." }`. Le build de
+  l'usine passe toujours au-dessus de leur plus haut numéro : sinon le téléphone
+  qui a installé un pilote refuse la version de l'usine et ne voit plus de mise
+  à jour.
 - `env` : variables publiques passées à la construction (jamais de secret ici :
   ce fichier est public).
 - Le jeton `APP_REPO_TOKEN` doit pouvoir lire le dépôt de l'app (Settings →

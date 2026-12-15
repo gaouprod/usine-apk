@@ -46,6 +46,28 @@ async function watchedChanged(app, base, head) {
   }
 }
 
+/**
+ * Plus haut numéro de build déjà publié ailleurs (`above` dans apps.json : APK
+ * pilotes construits hors de l'usine). Le build de l'usine doit le dépasser,
+ * sinon Android refuse de l'installer par-dessus et l'app ne propose jamais la
+ * mise à jour (2026-12-15 : pilote b215 installé, usine à b133).
+ */
+async function highestOutside(app) {
+  let max = 0;
+  for (const { repo, release } of app.above || []) {
+    try {
+      const rel = await gh(`/repos/${repo}/releases/tags/${encodeURIComponent(release)}`);
+      for (const a of rel.assets || []) {
+        const m = /-b(\d+)\.apk$/.exec(a.name || "");
+        if (m) max = Math.max(max, Number(m[1]));
+      }
+    } catch (error) {
+      console.error(`[${app.id}] Release ${repo}@${release} illisible : ${error.message}`);
+    }
+  }
+  return max;
+}
+
 const plan = [];
 for (const app of apps) {
   if (event === "workflow_dispatch" && wanted && app.id !== wanted) continue;
@@ -69,7 +91,7 @@ for (const app of apps) {
     sha,
     dir: app.dir || ".",
     type: app.type || "expo",
-    build: Math.max(Number(state?.build || 0) + 1, Number(app.firstBuild || 1)),
+    build: Math.max(Number(state?.build || 0) + 1, Number(app.firstBuild || 1), (await highestOutside(app)) + 1),
     apkName: app.apkName || app.id,
     release: app.release || `${app.id}-android`,
     name: app.name || app.id,
